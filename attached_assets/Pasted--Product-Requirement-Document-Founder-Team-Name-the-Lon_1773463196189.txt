@@ -1,0 +1,44 @@
+🚀 Product Requirement Document
+Founder/Team Name: the Long Fingers
+Date: 14th March 2026
+🌟 1. The Idea
+App Name: Ward-My-Robe 
+Target User: Women
+The Problem: Women spend a lot of time in the morning matching clothes together, which is not time-efficient. 
+🗺️ 2. The User Flow (How it works)
+Action 1: Enter in pictures of a shirt and pants
+Step 1 - Show question: Enter in the image address for your shirt: 
+Step 2 - Enter the image address
+Step 3 - Show question: Enter in the image address for your pants: 
+Step 4 - Enter in the image address 
+Step 5: Press Enter
+
+Action 2: Get the matching results
+Step 1 - return dominant color in the images and analyse color harmony using the color wheel between the two dominant colors. 
+Step 2 - Show shirt on the top box and pants on the bottom box, text in the middle that says “MATCHING!” or “NOT MATCHING:(“ 
+Step 3 - Option to save outfit if matching (save it into a file) 
+Step 4 - Write advice on how to match better 
+
+Action 3: Auto-dress me 
+Step 1 - go back to the directory
+Step 2 - list of successful outfit combinations 
+Step 3  - Press “auto-dress me” 
+Step 4 - Produce a random file that shows picture of shirt and pants through the pre-saved image addresses
+
+
+⚙️ 3. The Feature List
+What features does your app actually need to have to make the steps above work?
+Feature 1 - Color analysis 
+Feature 2 -  Save Outfits
+Feature 3 -  Randomly choose a file from directory
+Feature 4 - Show two pictures with image addresses provided
+Feature 5 - Show error message if anything went wrong
+….
+🎨 4. Aesthetics & Customisation - Making it unique 
+Make it yours! How will your app look and feel?
+Style: Like a retro video game
+Colors: #8e6bff, #589adf, #14c8f9, #6adcea, #a5b0ce, #afabf3, #fe89d9, #f3bbe7, #aadcff, #8afdfe, #bafff5, #d2d2d5, #d7c5f1, #ebccf2, #dae8ff, #feecfa, #fcfeff946aa3#589
+Logo/Mascot: a vintage pixelated wardrobe with pink background that looks like its from a video game
+Font: Pixelify Sans
+Themes: Vintage pixelated videogame
+Inspiration: Like Nerdy streamer overload, or the cher’s closet from clueless 

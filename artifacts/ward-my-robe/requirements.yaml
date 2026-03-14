@@ -1,0 +1,17 @@
+packages:
+  "framer-motion": "For retro arcade style pulsing and pop-in animations"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes safely"
+
+images:
+  - path: "artifacts/ward-my-robe/public/images/retro-stars.png"
+    description: "8-bit pixel art style glowing neon stars and sparkles on a transparent background, cyan and pink colors"
+    aspect_ratio: "1:1"
+  - path: "artifacts/ward-my-robe/public/images/pixel-hanger.png"
+    description: "8-bit pixel art style neon glowing clothes hanger, bright purple and pink"
+    aspect_ratio: "1:1"
+
+notes:
+  - Using generated Orval hooks from @workspace/api-client-react
+  - Wrapping hooks locally to handle query invalidation for the outfit list
+  - Assuming image URLs provided by users are publicly accessible

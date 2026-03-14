@@ -1,22 +1,22 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Ward-My-Robe API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: outfits
+    description: Outfit management
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +24,114 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /outfits:
+    get:
+      operationId: getOutfits
+      tags: [outfits]
+      summary: Get all saved outfits
+      responses:
+        "200":
+          description: List of saved outfits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Outfit"
+    post:
+      operationId: saveOutfit
+      tags: [outfits]
+      summary: Save a new outfit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveOutfitRequest"
+      responses:
+        "201":
+          description: Outfit saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Outfit"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /outfits/random:
+    get:
+      operationId: getRandomOutfit
+      tags: [outfits]
+      summary: Get a random saved outfit
+      responses:
+        "200":
+          description: A random outfit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Outfit"
+        "404":
+          description: No outfits saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /outfits/{id}:
+    delete:
+      operationId: deleteOutfit
+      tags: [outfits]
+      summary: Delete an outfit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Outfit deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Outfit not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analyze:
+    post:
+      operationId: analyzeOutfit
+      tags: [outfits]
+      summary: Analyze color harmony between shirt and pants
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeResponse"
+        "400":
+          description: Invalid image URLs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +142,119 @@ components:
       required:
         - status
 
+    Outfit:
+      type: object
+      properties:
+        id:
+          type: integer
+        shirtUrl:
+          type: string
+        pantsUrl:
+          type: string
+        shirtColor:
+          type: string
+        pantsColor:
+          type: string
+        matchScore:
+          type: number
+        isMatching:
+          type: boolean
+        advice:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - shirtUrl
+        - pantsUrl
+        - shirtColor
+        - pantsColor
+        - matchScore
+        - isMatching
+        - advice
+        - name
+        - createdAt
+
+    SaveOutfitRequest:
+      type: object
+      properties:
+        shirtUrl:
+          type: string
+        pantsUrl:
+          type: string
+        shirtColor:
+          type: string
+        pantsColor:
+          type: string
+        matchScore:
+          type: number
+        isMatching:
+          type: boolean
+        advice:
+          type: string
+        name:
+          type: string
+      required:
+        - shirtUrl
+        - pantsUrl
+        - shirtColor
+        - pantsColor
+        - matchScore
+        - isMatching
+        - advice
+        - name
+
+    AnalyzeRequest:
+      type: object
+      properties:
+        shirtUrl:
+          type: string
+        pantsUrl:
+          type: string
+      required:
+        - shirtUrl
+        - pantsUrl
+
+    AnalyzeResponse:
+      type: object
+      properties:
+        shirtColor:
+          type: string
+        pantsColor:
+          type: string
+        matchScore:
+          type: number
+        isMatching:
+          type: boolean
+        advice:
+          type: string
+        harmonyType:
+          type: string
+      required:
+        - shirtColor
+        - pantsColor
+        - matchScore
+        - isMatching
+        - advice
+        - harmonyType
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Ward-My-Robe"
+version = "1.0.0"
+id = "artifacts/ward-my-robe"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 22375
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/ward-my-robe run dev"
+
+[services.env]
+PORT = "22375"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/ward-my-robe", "run", "build"]
+publicDir = "artifacts/ward-my-robe/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
