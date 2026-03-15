@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Ward-My-Robe API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -17,13 +17,18 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
-  AnalyzeRequest,
-  AnalyzeResponse,
+  AddWardrobeItemRequest,
   ErrorResponse,
+  GetWardrobeItemsParams,
+  GetWeatherParams,
   HealthStatus,
-  Outfit,
+  MatchRequest,
+  MatchResponse,
   SaveOutfitRequest,
+  SavedOutfit,
   SuccessResponse,
+  WardrobeItem,
+  WeatherResponse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -111,14 +116,369 @@ export function useHealthCheck<
 }
 
 /**
+ * @summary Get all clothing items
+ */
+export const getGetWardrobeItemsUrl = (params?: GetWardrobeItemsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/wardrobe?${stringifiedParams}`
+    : `/api/wardrobe`;
+};
+
+export const getWardrobeItems = async (
+  params?: GetWardrobeItemsParams,
+  options?: RequestInit,
+): Promise<WardrobeItem[]> => {
+  return customFetch<WardrobeItem[]>(getGetWardrobeItemsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetWardrobeItemsQueryKey = (
+  params?: GetWardrobeItemsParams,
+) => {
+  return [`/api/wardrobe`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetWardrobeItemsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWardrobeItems>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWardrobeItemsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWardrobeItems>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetWardrobeItemsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getWardrobeItems>>
+  > = ({ signal }) => getWardrobeItems(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWardrobeItems>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWardrobeItemsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWardrobeItems>>
+>;
+export type GetWardrobeItemsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all clothing items
+ */
+
+export function useGetWardrobeItems<
+  TData = Awaited<ReturnType<typeof getWardrobeItems>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWardrobeItemsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWardrobeItems>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWardrobeItemsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add a clothing item to the wardrobe
+ */
+export const getAddWardrobeItemUrl = () => {
+  return `/api/wardrobe`;
+};
+
+export const addWardrobeItem = async (
+  addWardrobeItemRequest: AddWardrobeItemRequest,
+  options?: RequestInit,
+): Promise<WardrobeItem> => {
+  return customFetch<WardrobeItem>(getAddWardrobeItemUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(addWardrobeItemRequest),
+  });
+};
+
+export const getAddWardrobeItemMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addWardrobeItem>>,
+    TError,
+    { data: BodyType<AddWardrobeItemRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addWardrobeItem>>,
+  TError,
+  { data: BodyType<AddWardrobeItemRequest> },
+  TContext
+> => {
+  const mutationKey = ["addWardrobeItem"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addWardrobeItem>>,
+    { data: BodyType<AddWardrobeItemRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return addWardrobeItem(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddWardrobeItemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addWardrobeItem>>
+>;
+export type AddWardrobeItemMutationBody = BodyType<AddWardrobeItemRequest>;
+export type AddWardrobeItemMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Add a clothing item to the wardrobe
+ */
+export const useAddWardrobeItem = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addWardrobeItem>>,
+    TError,
+    { data: BodyType<AddWardrobeItemRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addWardrobeItem>>,
+  TError,
+  { data: BodyType<AddWardrobeItemRequest> },
+  TContext
+> => {
+  return useMutation(getAddWardrobeItemMutationOptions(options));
+};
+
+/**
+ * @summary Remove a clothing item
+ */
+export const getDeleteWardrobeItemUrl = (id: number) => {
+  return `/api/wardrobe/${id}`;
+};
+
+export const deleteWardrobeItem = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeleteWardrobeItemUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteWardrobeItemMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteWardrobeItem>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteWardrobeItem>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteWardrobeItem"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteWardrobeItem>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteWardrobeItem(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteWardrobeItemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteWardrobeItem>>
+>;
+
+export type DeleteWardrobeItemMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Remove a clothing item
+ */
+export const useDeleteWardrobeItem = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteWardrobeItem>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteWardrobeItem>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteWardrobeItemMutationOptions(options));
+};
+
+/**
+ * @summary Check if a top and bottom match
+ */
+export const getMatchOutfitUrl = () => {
+  return `/api/match`;
+};
+
+export const matchOutfit = async (
+  matchRequest: MatchRequest,
+  options?: RequestInit,
+): Promise<MatchResponse> => {
+  return customFetch<MatchResponse>(getMatchOutfitUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(matchRequest),
+  });
+};
+
+export const getMatchOutfitMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof matchOutfit>>,
+    TError,
+    { data: BodyType<MatchRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof matchOutfit>>,
+  TError,
+  { data: BodyType<MatchRequest> },
+  TContext
+> => {
+  const mutationKey = ["matchOutfit"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof matchOutfit>>,
+    { data: BodyType<MatchRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return matchOutfit(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MatchOutfitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof matchOutfit>>
+>;
+export type MatchOutfitMutationBody = BodyType<MatchRequest>;
+export type MatchOutfitMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Check if a top and bottom match
+ */
+export const useMatchOutfit = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof matchOutfit>>,
+    TError,
+    { data: BodyType<MatchRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof matchOutfit>>,
+  TError,
+  { data: BodyType<MatchRequest> },
+  TContext
+> => {
+  return useMutation(getMatchOutfitMutationOptions(options));
+};
+
+/**
  * @summary Get all saved outfits
  */
 export const getGetOutfitsUrl = () => {
   return `/api/outfits`;
 };
 
-export const getOutfits = async (options?: RequestInit): Promise<Outfit[]> => {
-  return customFetch<Outfit[]>(getGetOutfitsUrl(), {
+export const getOutfits = async (
+  options?: RequestInit,
+): Promise<SavedOutfit[]> => {
+  return customFetch<SavedOutfit[]>(getGetOutfitsUrl(), {
     ...options,
     method: "GET",
   });
@@ -184,7 +544,7 @@ export function useGetOutfits<
 }
 
 /**
- * @summary Save a new outfit
+ * @summary Save a matched outfit
  */
 export const getSaveOutfitUrl = () => {
   return `/api/outfits`;
@@ -193,8 +553,8 @@ export const getSaveOutfitUrl = () => {
 export const saveOutfit = async (
   saveOutfitRequest: SaveOutfitRequest,
   options?: RequestInit,
-): Promise<Outfit> => {
-  return customFetch<Outfit>(getSaveOutfitUrl(), {
+): Promise<SavedOutfit> => {
+  return customFetch<SavedOutfit>(getSaveOutfitUrl(), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...options?.headers },
@@ -247,7 +607,7 @@ export type SaveOutfitMutationBody = BodyType<SaveOutfitRequest>;
 export type SaveOutfitMutationError = ErrorType<ErrorResponse>;
 
 /**
- * @summary Save a new outfit
+ * @summary Save a matched outfit
  */
 export const useSaveOutfit = <
   TError = ErrorType<ErrorResponse>,
@@ -278,8 +638,8 @@ export const getGetRandomOutfitUrl = () => {
 
 export const getRandomOutfit = async (
   options?: RequestInit,
-): Promise<Outfit> => {
-  return customFetch<Outfit>(getGetRandomOutfitUrl(), {
+): Promise<SavedOutfit> => {
+  return customFetch<SavedOutfit>(getGetRandomOutfitUrl(), {
     ...options,
     method: "GET",
   });
@@ -345,7 +705,7 @@ export function useGetRandomOutfit<
 }
 
 /**
- * @summary Delete an outfit
+ * @summary Delete a saved outfit
  */
 export const getDeleteOutfitUrl = (id: number) => {
   return `/api/outfits/${id}`;
@@ -406,7 +766,7 @@ export type DeleteOutfitMutationResult = NonNullable<
 export type DeleteOutfitMutationError = ErrorType<ErrorResponse>;
 
 /**
- * @summary Delete an outfit
+ * @summary Delete a saved outfit
  */
 export const useDeleteOutfit = <
   TError = ErrorType<ErrorResponse>,
@@ -429,87 +789,95 @@ export const useDeleteOutfit = <
 };
 
 /**
- * @summary Analyze color harmony between shirt and pants
+ * @summary Get weather and outfit suggestion
  */
-export const getAnalyzeOutfitUrl = () => {
-  return `/api/analyze`;
+export const getGetWeatherUrl = (params?: GetWeatherParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/weather?${stringifiedParams}`
+    : `/api/weather`;
 };
 
-export const analyzeOutfit = async (
-  analyzeRequest: AnalyzeRequest,
+export const getWeather = async (
+  params?: GetWeatherParams,
   options?: RequestInit,
-): Promise<AnalyzeResponse> => {
-  return customFetch<AnalyzeResponse>(getAnalyzeOutfitUrl(), {
+): Promise<WeatherResponse> => {
+  return customFetch<WeatherResponse>(getGetWeatherUrl(params), {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(analyzeRequest),
+    method: "GET",
   });
 };
 
-export const getAnalyzeOutfitMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof analyzeOutfit>>,
-    TError,
-    { data: BodyType<AnalyzeRequest> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof analyzeOutfit>>,
-  TError,
-  { data: BodyType<AnalyzeRequest> },
-  TContext
-> => {
-  const mutationKey = ["analyzeOutfit"];
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof analyzeOutfit>>,
-    { data: BodyType<AnalyzeRequest> }
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return analyzeOutfit(data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
+export const getGetWeatherQueryKey = (params?: GetWeatherParams) => {
+  return [`/api/weather`, ...(params ? [params] : [])] as const;
 };
 
-export type AnalyzeOutfitMutationResult = NonNullable<
-  Awaited<ReturnType<typeof analyzeOutfit>>
+export const getGetWeatherQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWeather>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: GetWeatherParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWeather>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetWeatherQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeather>>> = ({
+    signal,
+  }) => getWeather(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWeather>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWeatherQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWeather>>
 >;
-export type AnalyzeOutfitMutationBody = BodyType<AnalyzeRequest>;
-export type AnalyzeOutfitMutationError = ErrorType<ErrorResponse>;
+export type GetWeatherQueryError = ErrorType<ErrorResponse>;
 
 /**
- * @summary Analyze color harmony between shirt and pants
+ * @summary Get weather and outfit suggestion
  */
-export const useAnalyzeOutfit = <
+
+export function useGetWeather<
+  TData = Awaited<ReturnType<typeof getWeather>>,
   TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof analyzeOutfit>>,
-    TError,
-    { data: BodyType<AnalyzeRequest> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationResult<
-  Awaited<ReturnType<typeof analyzeOutfit>>,
-  TError,
-  { data: BodyType<AnalyzeRequest> },
-  TContext
-> => {
-  return useMutation(getAnalyzeOutfitMutationOptions(options));
-};
+>(
+  params?: GetWeatherParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWeather>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWeatherQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}

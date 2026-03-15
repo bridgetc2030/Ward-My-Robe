@@ -3,48 +3,89 @@
  * Do not edit manually.
  * Api
  * Ward-My-Robe API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
 }
 
-export interface Outfit {
+export type WardrobeItemType =
+  (typeof WardrobeItemType)[keyof typeof WardrobeItemType];
+
+export const WardrobeItemType = {
+  top: "top",
+  bottom: "bottom",
+} as const;
+
+export interface WardrobeItem {
   id: number;
-  shirtUrl: string;
-  pantsUrl: string;
-  shirtColor: string;
-  pantsColor: string;
-  matchScore: number;
-  isMatching: boolean;
-  advice: string;
+  imageUrl: string;
+  type: WardrobeItemType;
+  color: string;
   name: string;
   createdAt: string;
 }
 
-export interface SaveOutfitRequest {
-  shirtUrl: string;
-  pantsUrl: string;
-  shirtColor: string;
-  pantsColor: string;
-  matchScore: number;
-  isMatching: boolean;
-  advice: string;
+export type AddWardrobeItemRequestType =
+  (typeof AddWardrobeItemRequestType)[keyof typeof AddWardrobeItemRequestType];
+
+export const AddWardrobeItemRequestType = {
+  top: "top",
+  bottom: "bottom",
+} as const;
+
+export interface AddWardrobeItemRequest {
+  imageUrl: string;
+  type: AddWardrobeItemRequestType;
+  color: string;
   name: string;
 }
 
-export interface AnalyzeRequest {
-  shirtUrl: string;
-  pantsUrl: string;
+export interface MatchRequest {
+  topId: number;
+  bottomId: number;
 }
 
-export interface AnalyzeResponse {
-  shirtColor: string;
-  pantsColor: string;
-  matchScore: number;
+export interface MatchResponse {
   isMatching: boolean;
-  advice: string;
+  reason: string;
   harmonyType: string;
+  topItem: WardrobeItem;
+  bottomItem: WardrobeItem;
+}
+
+export interface SaveOutfitRequest {
+  topId: number;
+  bottomId: number;
+  name: string;
+}
+
+export interface SavedOutfit {
+  id: number;
+  name: string;
+  topItem: WardrobeItem;
+  bottomItem: WardrobeItem;
+  createdAt: string;
+}
+
+export type WeatherResponseCategory =
+  (typeof WeatherResponseCategory)[keyof typeof WeatherResponseCategory];
+
+export const WeatherResponseCategory = {
+  cold: "cold",
+  mild: "mild",
+  warm: "warm",
+} as const;
+
+export interface WeatherResponse {
+  temperature: number;
+  temperatureF: number;
+  condition: string;
+  city: string;
+  suggestion: string;
+  suggestedColors: string[];
+  category: WeatherResponseCategory;
+  suggestedOutfit?: SavedOutfit | null;
 }
 
 export interface ErrorResponse {
@@ -55,3 +96,21 @@ export interface SuccessResponse {
   success: boolean;
   message: string;
 }
+
+export type GetWardrobeItemsParams = {
+  type?: GetWardrobeItemsType;
+};
+
+export type GetWardrobeItemsType =
+  (typeof GetWardrobeItemsType)[keyof typeof GetWardrobeItemsType];
+
+export const GetWardrobeItemsType = {
+  top: "top",
+  bottom: "bottom",
+} as const;
+
+export type GetWeatherParams = {
+  city?: string;
+  lat?: number;
+  lon?: number;
+};

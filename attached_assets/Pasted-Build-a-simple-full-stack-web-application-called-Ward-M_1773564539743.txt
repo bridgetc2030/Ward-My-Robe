@@ -1,0 +1,124 @@
+Build a simple full-stack web application called "Ward-My-Robe".
+
+Purpose:
+The app helps users match clothing outfits quickly based on color harmony, occasion, and weather.
+
+Tech Stack:
+Frontend: HTML, CSS, JavaScript
+Backend: Python Flask
+Storage: JSON file for clothing items and saved outfits.
+
+Main Features:
+
+1. Digital Wardrobe
+Users can upload clothing items and store them in a wardrobe.
+
+Each clothing item should include:
+- image URL
+- clothing type (top or bottom)
+- dominant color
+
+Example clothing item format:
+{
+  "image": "image_url",
+  "type": "top",
+  "color": "blue"
+}
+
+Users should be able to:
+- upload new clothing items
+- view them in a gallery
+- filter by tops or bottoms.
+
+2. Outfit Matcher
+Users select one top and one bottom.
+
+The app checks if the outfit matches using simple color harmony rules based on color theory:
+- complementary colors match
+- analogous colors match
+- neutral colors match with everything.
+
+Neutral colors include:
+black, white, gray, beige.
+
+Display:
+- top image
+- bottom image
+- text result: "MATCHING!" or "NOT MATCHING :("
+
+If the outfit matches, allow the user to save it.
+
+3. Weather-Based Outfit Suggestions
+Fetch current weather using the OpenWeather API.
+
+Display:
+- temperature
+- weather condition.
+
+Suggest an outfit based on temperature rules:
+
+Cold (<50°F):
+recommend darker colors and layered clothing.
+
+Mild (50–70°F):
+casual outfits.
+
+Warm (>70°F):
+lighter colors and lighter clothing.
+
+Show a "Suggested Outfit for Today" section.
+
+4. Saved Outfits
+Users can save outfits that match.
+
+Saved outfits should be stored in a JSON file.
+
+Example:
+{
+ "top": "image_url",
+ "bottom": "image_url"
+}
+
+Users should be able to view all saved outfits.
+
+5. Auto-Dress Me
+A button that randomly selects one saved outfit and displays it.
+
+6. Error Handling
+Display messages if:
+- images fail to load
+- weather API fails
+- no outfits are saved.
+
+Design Style:
+Use a retro pixel-art style inspired by vintage video games.
+
+Design Requirements:
+- Use the Pixelify Sans font.
+- Use pastel colors.
+- Create pixel-style buttons and boxes.
+
+Color Palette:
+#8e6bff
+#589adf
+#14c8f9
+#6adcea
+#fe89d9
+#f3bbe7
+#aadcff
+#8afdfe
+#bafff5
+#d2d2d5
+#d7c5f1
+#ebccf2
+#dae8ff
+#feecfa
+#fcfeff
+
+Pages:
+- Wardrobe (upload clothing)
+- Outfit Matcher
+- Weather Suggestions
+- Saved Outfits
+
+Make the UI simple and beginner-friendly.

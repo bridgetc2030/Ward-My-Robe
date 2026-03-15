@@ -3,13 +3,22 @@
  * Do not edit manually.
  * Api
  * Ward-My-Robe API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
-export * from "./analyzeRequest";
-export * from "./analyzeResponse";
+export * from "./addWardrobeItemRequest";
+export * from "./addWardrobeItemRequestType";
 export * from "./errorResponse";
+export * from "./getWardrobeItemsParams";
+export * from "./getWardrobeItemsType";
+export * from "./getWeatherParams";
 export * from "./healthStatus";
-export * from "./outfit";
+export * from "./matchRequest";
+export * from "./matchResponse";
+export * from "./savedOutfit";
 export * from "./saveOutfitRequest";
 export * from "./successResponse";
+export * from "./wardrobeItem";
+export * from "./wardrobeItemType";
+export * from "./weatherResponse";
+export * from "./weatherResponseCategory";

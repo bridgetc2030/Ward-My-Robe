@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: Ward-My-Robe API
 servers:
   - url: /api
@@ -9,8 +9,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: wardrobe
+    description: Clothing item management
   - name: outfits
-    description: Outfit management
+    description: Saved outfit management
+  - name: weather
+    description: Weather-based suggestions
 paths:
   /healthz:
     get:
@@ -25,6 +29,101 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
 
+  /wardrobe:
+    get:
+      operationId: getWardrobeItems
+      tags: [wardrobe]
+      summary: Get all clothing items
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [top, bottom]
+      responses:
+        "200":
+          description: List of clothing items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WardrobeItem"
+    post:
+      operationId: addWardrobeItem
+      tags: [wardrobe]
+      summary: Add a clothing item to the wardrobe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddWardrobeItemRequest"
+      responses:
+        "201":
+          description: Item added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WardrobeItem"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /wardrobe/{id}:
+    delete:
+      operationId: deleteWardrobeItem
+      tags: [wardrobe]
+      summary: Remove a clothing item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Item deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /match:
+    post:
+      operationId: matchOutfit
+      tags: [outfits]
+      summary: Check if a top and bottom match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchRequest"
+      responses:
+        "200":
+          description: Match result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /outfits:
     get:
       operationId: getOutfits
@@ -38,11 +137,11 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Outfit"
+                  $ref: "#/components/schemas/SavedOutfit"
     post:
       operationId: saveOutfit
       tags: [outfits]
-      summary: Save a new outfit
+      summary: Save a matched outfit
       requestBody:
         required: true
         content:
@@ -55,7 +154,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Outfit"
+                $ref: "#/components/schemas/SavedOutfit"
         "400":
           description: Invalid request
           content:
@@ -74,7 +173,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Outfit"
+                $ref: "#/components/schemas/SavedOutfit"
         "404":
           description: No outfits saved
           content:
@@ -86,7 +185,7 @@ paths:
     delete:
       operationId: deleteOutfit
       tags: [outfits]
-      summary: Delete an outfit
+      summary: Delete a saved outfit
       parameters:
         - name: id
           in: path
@@ -101,32 +200,48 @@ paths:
               schema:
                 $ref: "#/components/schemas/SuccessResponse"
         "404":
-          description: Outfit not found
+          description: Not found
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
-  /analyze:
-    post:
-      operationId: analyzeOutfit
-      tags: [outfits]
-      summary: Analyze color harmony between shirt and pants
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AnalyzeRequest"
+  /weather:
+    get:
+      operationId: getWeather
+      tags: [weather]
+      summary: Get weather and outfit suggestion
+      parameters:
+        - name: city
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: lat
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: lon
+          in: query
+          required: false
+          schema:
+            type: number
       responses:
         "200":
-          description: Analysis result
+          description: Weather data and outfit suggestion
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AnalyzeResponse"
+                $ref: "#/components/schemas/WeatherResponse"
         "400":
-          description: Invalid image URLs
+          description: Missing location
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Weather service unavailable
           content:
             application/json:
               schema:
@@ -139,114 +254,123 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
-    Outfit:
+    WardrobeItem:
       type: object
       properties:
         id:
           type: integer
-        shirtUrl:
+        imageUrl:
           type: string
-        pantsUrl:
+        type:
           type: string
-        shirtColor:
-          type: string
-        pantsColor:
-          type: string
-        matchScore:
-          type: number
-        isMatching:
-          type: boolean
-        advice:
+          enum: [top, bottom]
+        color:
           type: string
         name:
           type: string
         createdAt:
           type: string
-      required:
-        - id
-        - shirtUrl
-        - pantsUrl
-        - shirtColor
-        - pantsColor
-        - matchScore
-        - isMatching
-        - advice
-        - name
-        - createdAt
+      required: [id, imageUrl, type, color, name, createdAt]
+
+    AddWardrobeItemRequest:
+      type: object
+      properties:
+        imageUrl:
+          type: string
+        type:
+          type: string
+          enum: [top, bottom]
+        color:
+          type: string
+        name:
+          type: string
+      required: [imageUrl, type, color, name]
+
+    MatchRequest:
+      type: object
+      properties:
+        topId:
+          type: integer
+        bottomId:
+          type: integer
+      required: [topId, bottomId]
+
+    MatchResponse:
+      type: object
+      properties:
+        isMatching:
+          type: boolean
+        reason:
+          type: string
+        harmonyType:
+          type: string
+        topItem:
+          $ref: "#/components/schemas/WardrobeItem"
+        bottomItem:
+          $ref: "#/components/schemas/WardrobeItem"
+      required: [isMatching, reason, harmonyType, topItem, bottomItem]
 
     SaveOutfitRequest:
       type: object
       properties:
-        shirtUrl:
-          type: string
-        pantsUrl:
-          type: string
-        shirtColor:
-          type: string
-        pantsColor:
-          type: string
-        matchScore:
-          type: number
-        isMatching:
-          type: boolean
-        advice:
-          type: string
+        topId:
+          type: integer
+        bottomId:
+          type: integer
         name:
           type: string
-      required:
-        - shirtUrl
-        - pantsUrl
-        - shirtColor
-        - pantsColor
-        - matchScore
-        - isMatching
-        - advice
-        - name
+      required: [topId, bottomId, name]
 
-    AnalyzeRequest:
+    SavedOutfit:
       type: object
       properties:
-        shirtUrl:
+        id:
+          type: integer
+        name:
           type: string
-        pantsUrl:
+        topItem:
+          $ref: "#/components/schemas/WardrobeItem"
+        bottomItem:
+          $ref: "#/components/schemas/WardrobeItem"
+        createdAt:
           type: string
-      required:
-        - shirtUrl
-        - pantsUrl
+      required: [id, name, topItem, bottomItem, createdAt]
 
-    AnalyzeResponse:
+    WeatherResponse:
       type: object
       properties:
-        shirtColor:
-          type: string
-        pantsColor:
-          type: string
-        matchScore:
+        temperature:
           type: number
-        isMatching:
-          type: boolean
-        advice:
+        temperatureF:
+          type: number
+        condition:
           type: string
-        harmonyType:
+        city:
           type: string
-      required:
-        - shirtColor
-        - pantsColor
-        - matchScore
-        - isMatching
-        - advice
-        - harmonyType
+        suggestion:
+          type: string
+        suggestedColors:
+          type: array
+          items:
+            type: string
+        category:
+          type: string
+          enum: [cold, mild, warm]
+        suggestedOutfit:
+          nullable: true
+          oneOf:
+            - $ref: "#/components/schemas/SavedOutfit"
+            - type: "null"
+      required: [temperature, temperatureF, condition, city, suggestion, suggestedColors, category]
 
     ErrorResponse:
       type: object
       properties:
         error:
           type: string
-      required:
-        - error
+      required: [error]
 
     SuccessResponse:
       type: object
@@ -255,6 +379,4 @@ components:
           type: boolean
         message:
           type: string
-      required:
-        - success
-        - message
+      required: [success, message]

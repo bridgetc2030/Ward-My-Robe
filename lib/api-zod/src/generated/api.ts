@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Ward-My-Robe API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
@@ -15,33 +15,106 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
+ * @summary Get all clothing items
+ */
+export const GetWardrobeItemsQueryParams = zod.object({
+  type: zod.enum(["top", "bottom"]).optional(),
+});
+
+export const GetWardrobeItemsResponseItem = zod.object({
+  id: zod.number(),
+  imageUrl: zod.string(),
+  type: zod.enum(["top", "bottom"]),
+  color: zod.string(),
+  name: zod.string(),
+  createdAt: zod.string(),
+});
+export const GetWardrobeItemsResponse = zod.array(GetWardrobeItemsResponseItem);
+
+/**
+ * @summary Add a clothing item to the wardrobe
+ */
+export const AddWardrobeItemBody = zod.object({
+  imageUrl: zod.string(),
+  type: zod.enum(["top", "bottom"]),
+  color: zod.string(),
+  name: zod.string(),
+});
+
+/**
+ * @summary Remove a clothing item
+ */
+export const DeleteWardrobeItemParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeleteWardrobeItemResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Check if a top and bottom match
+ */
+export const MatchOutfitBody = zod.object({
+  topId: zod.number(),
+  bottomId: zod.number(),
+});
+
+export const MatchOutfitResponse = zod.object({
+  isMatching: zod.boolean(),
+  reason: zod.string(),
+  harmonyType: zod.string(),
+  topItem: zod.object({
+    id: zod.number(),
+    imageUrl: zod.string(),
+    type: zod.enum(["top", "bottom"]),
+    color: zod.string(),
+    name: zod.string(),
+    createdAt: zod.string(),
+  }),
+  bottomItem: zod.object({
+    id: zod.number(),
+    imageUrl: zod.string(),
+    type: zod.enum(["top", "bottom"]),
+    color: zod.string(),
+    name: zod.string(),
+    createdAt: zod.string(),
+  }),
+});
+
+/**
  * @summary Get all saved outfits
  */
 export const GetOutfitsResponseItem = zod.object({
   id: zod.number(),
-  shirtUrl: zod.string(),
-  pantsUrl: zod.string(),
-  shirtColor: zod.string(),
-  pantsColor: zod.string(),
-  matchScore: zod.number(),
-  isMatching: zod.boolean(),
-  advice: zod.string(),
   name: zod.string(),
+  topItem: zod.object({
+    id: zod.number(),
+    imageUrl: zod.string(),
+    type: zod.enum(["top", "bottom"]),
+    color: zod.string(),
+    name: zod.string(),
+    createdAt: zod.string(),
+  }),
+  bottomItem: zod.object({
+    id: zod.number(),
+    imageUrl: zod.string(),
+    type: zod.enum(["top", "bottom"]),
+    color: zod.string(),
+    name: zod.string(),
+    createdAt: zod.string(),
+  }),
   createdAt: zod.string(),
 });
 export const GetOutfitsResponse = zod.array(GetOutfitsResponseItem);
 
 /**
- * @summary Save a new outfit
+ * @summary Save a matched outfit
  */
 export const SaveOutfitBody = zod.object({
-  shirtUrl: zod.string(),
-  pantsUrl: zod.string(),
-  shirtColor: zod.string(),
-  pantsColor: zod.string(),
-  matchScore: zod.number(),
-  isMatching: zod.boolean(),
-  advice: zod.string(),
+  topId: zod.number(),
+  bottomId: zod.number(),
   name: zod.string(),
 });
 
@@ -50,19 +123,28 @@ export const SaveOutfitBody = zod.object({
  */
 export const GetRandomOutfitResponse = zod.object({
   id: zod.number(),
-  shirtUrl: zod.string(),
-  pantsUrl: zod.string(),
-  shirtColor: zod.string(),
-  pantsColor: zod.string(),
-  matchScore: zod.number(),
-  isMatching: zod.boolean(),
-  advice: zod.string(),
   name: zod.string(),
+  topItem: zod.object({
+    id: zod.number(),
+    imageUrl: zod.string(),
+    type: zod.enum(["top", "bottom"]),
+    color: zod.string(),
+    name: zod.string(),
+    createdAt: zod.string(),
+  }),
+  bottomItem: zod.object({
+    id: zod.number(),
+    imageUrl: zod.string(),
+    type: zod.enum(["top", "bottom"]),
+    color: zod.string(),
+    name: zod.string(),
+    createdAt: zod.string(),
+  }),
   createdAt: zod.string(),
 });
 
 /**
- * @summary Delete an outfit
+ * @summary Delete a saved outfit
  */
 export const DeleteOutfitParams = zod.object({
   id: zod.coerce.number(),
@@ -74,18 +156,46 @@ export const DeleteOutfitResponse = zod.object({
 });
 
 /**
- * @summary Analyze color harmony between shirt and pants
+ * @summary Get weather and outfit suggestion
  */
-export const AnalyzeOutfitBody = zod.object({
-  shirtUrl: zod.string(),
-  pantsUrl: zod.string(),
+export const GetWeatherQueryParams = zod.object({
+  city: zod.coerce.string().optional(),
+  lat: zod.coerce.number().optional(),
+  lon: zod.coerce.number().optional(),
 });
 
-export const AnalyzeOutfitResponse = zod.object({
-  shirtColor: zod.string(),
-  pantsColor: zod.string(),
-  matchScore: zod.number(),
-  isMatching: zod.boolean(),
-  advice: zod.string(),
-  harmonyType: zod.string(),
+export const GetWeatherResponse = zod.object({
+  temperature: zod.number(),
+  temperatureF: zod.number(),
+  condition: zod.string(),
+  city: zod.string(),
+  suggestion: zod.string(),
+  suggestedColors: zod.array(zod.string()),
+  category: zod.enum(["cold", "mild", "warm"]),
+  suggestedOutfit: zod
+    .union([
+      zod.object({
+        id: zod.number(),
+        name: zod.string(),
+        topItem: zod.object({
+          id: zod.number(),
+          imageUrl: zod.string(),
+          type: zod.enum(["top", "bottom"]),
+          color: zod.string(),
+          name: zod.string(),
+          createdAt: zod.string(),
+        }),
+        bottomItem: zod.object({
+          id: zod.number(),
+          imageUrl: zod.string(),
+          type: zod.enum(["top", "bottom"]),
+          color: zod.string(),
+          name: zod.string(),
+          createdAt: zod.string(),
+        }),
+        createdAt: zod.string(),
+      }),
+      zod.null(),
+    ])
+    .nullish(),
 });
