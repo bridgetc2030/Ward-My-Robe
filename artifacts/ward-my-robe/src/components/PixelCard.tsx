@@ -1,42 +1,40 @@
-import { HTMLAttributes, forwardRef } from "react";
+import React from "react";
 import { cn } from "@/lib/utils";
 
-interface PixelCardProps extends HTMLAttributes<HTMLDivElement> {
+interface PixelCardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: "default" | "primary" | "secondary" | "accent";
-  glow?: boolean;
 }
 
-const variantStyles = {
-  default: "bg-card text-card-foreground pixel-border",
-  primary: "bg-card text-card-foreground pixel-border-primary",
-  secondary: "bg-card text-card-foreground pixel-border-secondary",
-  accent: "bg-card text-card-foreground pixel-border-accent",
-};
+export function PixelCard({ 
+  children, 
+  variant = "default",
+  className,
+  ...props 
+}: PixelCardProps) {
+  
+  const variants = {
+    default: "bg-card border-border",
+    primary: "bg-primary/10 border-primary",
+    secondary: "bg-secondary/10 border-secondary",
+    accent: "bg-accent/10 border-accent",
+  };
 
-const glowStyles = {
-  default: "",
-  primary: "neon-box-primary",
-  secondary: "neon-box-secondary",
-  accent: "shadow-[0_0_20px_hsl(var(--accent))]",
-};
-
-export const PixelCard = forwardRef<HTMLDivElement, PixelCardProps>(
-  ({ className, variant = "default", glow = false, children, ...props }, ref) => {
-    return (
-      <div
-        ref={ref}
-        className={cn(
-          "relative p-6 m-1",
-          variantStyles[variant],
-          glow && glowStyles[variant],
-          className
-        )}
-        {...props}
-      >
+  return (
+    <div 
+      className={cn(
+        "relative p-6 border-4 hard-shadow",
+        variants[variant],
+        className
+      )}
+      {...props}
+    >
+      {/* Inner highlights to simulate 3D pixel effect */}
+      <div className="absolute inset-0 border-t-4 border-l-4 border-white/50 pointer-events-none" />
+      <div className="absolute inset-0 border-b-4 border-r-4 border-black/10 pointer-events-none" />
+      
+      <div className="relative z-10">
         {children}
       </div>
-    );
-  }
-);
-
-PixelCard.displayName = "PixelCard";
+    </div>
+  );
+}

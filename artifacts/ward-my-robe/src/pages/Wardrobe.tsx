@@ -1,142 +1,225 @@
 import { useState } from "react";
 import { Layout } from "@/components/Layout";
-import { PixelButton } from "@/components/PixelButton";
 import { PixelCard } from "@/components/PixelCard";
-import { OutfitDisplay } from "@/components/OutfitDisplay";
-import { useGetOutfits, useDeleteOutfit, useGetRandomOutfit } from "@/hooks/use-outfits";
-import { AnimatePresence, motion } from "framer-motion";
-import { Dices, X, Loader2 } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { PixelInput } from "@/components/PixelInput";
+import { PixelButton } from "@/components/PixelButton";
+import { ColorSwatch } from "@/components/ColorSwatch";
+import { useGetWardrobeItems, useAddWardrobeItem, useDeleteWardrobeItem } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Trash2, Plus, Shirt, GripHorizontal, AlignEndHorizontal, Loader2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function Wardrobe() {
-  const { data: outfits, isLoading, isError } = useGetOutfits();
-  const deleteMutation = useDeleteOutfit();
-  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [filter, setFilter] = useState<"all" | "top" | "bottom">("all");
   
-  const [showRandomModal, setShowRandomModal] = useState(false);
-  const { data: randomOutfit, refetch: fetchRandom, isFetching: isFetchingRandom } = useGetRandomOutfit({
-    query: { enabled: false } // only fetch when button clicked
-  });
+  // Form State
+  const [name, setName] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [type, setType] = useState<"top" | "bottom">("top");
+  const [color, setColor] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
-  const handleDelete = (id: number) => {
-    deleteMutation.mutate({ id }, {
-      onSuccess: () => {
-        toast({
-          title: "DELETED",
-          description: "Outfit removed from wardrobe.",
-        });
-      }
-    });
-  };
+  const { data: items, isLoading } = useGetWardrobeItems();
+  const addMutation = useAddWardrobeItem();
+  const deleteMutation = useDeleteWardrobeItem();
 
-  const handleAutoDress = async () => {
-    if (!outfits || outfits.length === 0) {
-      toast({
-        title: "WARDROBE EMPTY",
-        description: "Save some outfits first!",
-        variant: "destructive"
-      });
+  const handleAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name || !imageUrl || !color) {
+      setErrorMsg("All fields are required!");
       return;
     }
-    setShowRandomModal(true);
-    await fetchRandom();
+    
+    addMutation.mutate(
+      { data: { name, imageUrl, type, color } },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: ["/api/wardrobe"] });
+          setName("");
+          setImageUrl("");
+          setColor("");
+          setErrorMsg("");
+        },
+        onError: () => {
+          setErrorMsg("Failed to add item. Check URL or try again.");
+        }
+      }
+    );
   };
+
+  const handleDelete = (id: number) => {
+    deleteMutation.mutate(
+      { id },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: ["/api/wardrobe"] });
+        }
+      }
+    );
+  };
+
+  const filteredItems = items?.filter(item => filter === "all" || item.type === filter) || [];
 
   return (
     <Layout>
-      <div className="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
-        <h2 className="text-4xl font-pixel neon-text-primary text-primary tracking-widest uppercase">
-          INVENTORY
+      <div className="flex items-center gap-4 mb-8">
+        <h2 className="text-4xl font-pixel text-primary neon-text-primary uppercase tracking-widest">
+          MY WARDROBE
         </h2>
+        <img src={`${import.meta.env.BASE_URL}images/pixel-sparkles.png`} alt="Sparkles" className="w-8 h-8 animate-pulse" />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
-        <PixelButton 
-          variant="accent" 
-          onClick={handleAutoDress}
-          className="animate-pulse shadow-[0_0_20px_hsl(var(--accent))]"
-        >
-          <Dices className="w-6 h-6 mr-2 inline" />
-          AUTO-DRESS ME!
-        </PixelButton>
-      </div>
-
-      {isLoading && (
-        <div className="w-full flex justify-center py-20">
-          <Loader2 className="w-12 h-12 text-primary animate-spin" />
-        </div>
-      )}
-
-      {isError && (
-        <PixelCard variant="destructive" className="text-center py-10">
-          <p className="text-xl font-pixel">ERROR LOADING WARDROBE DATA</p>
-        </PixelCard>
-      )}
-
-      {outfits && outfits.length === 0 && (
-        <PixelCard className="text-center py-20 bg-black/20 border-dashed border-4 border-muted">
-          <p className="text-2xl font-pixel text-muted-foreground mb-4">INVENTORY EMPTY</p>
-          <p className="text-sm font-sans text-muted-foreground/70">Go to the Match Checker to save some outfits!</p>
-        </PixelCard>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <AnimatePresence>
-          {outfits?.map((outfit) => (
-            <OutfitDisplay 
-              key={outfit.id} 
-              outfit={outfit} 
-              onDelete={handleDelete}
-              isDeleting={deleteMutation.isPending && deleteMutation.variables?.id === outfit.id}
-            />
-          ))}
-        </AnimatePresence>
-      </div>
-
-      {/* AUTO DRESS MODAL */}
-      <AnimatePresence>
-        {showRandomModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/90 backdrop-blur-md">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8, y: 50 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.8, y: 50 }}
-              className="w-full max-w-2xl relative"
-            >
-              <button 
-                onClick={() => setShowRandomModal(false)}
-                className="absolute -top-12 right-0 p-2 text-white hover:text-secondary transition-colors"
-              >
-                <X className="w-8 h-8" />
-              </button>
-
-              <div className="text-center mb-6">
-                <h3 className="text-3xl font-pixel text-accent neon-text-accent mb-2">TODAY'S PICK</h3>
-                <p className="font-sans text-muted-foreground">The computer has chosen your destiny.</p>
+        {/* ADD ITEM FORM */}
+        <div className="lg:col-span-4">
+          <PixelCard variant="secondary" className="sticky top-24">
+            <h3 className="text-xl font-pixel mb-6 flex items-center gap-2 uppercase">
+              <Plus className="w-5 h-5" /> Add New Item
+            </h3>
+            
+            <form onSubmit={handleAdd} className="flex flex-col gap-5">
+              <PixelInput
+                label="Item Name"
+                placeholder="e.g. Vintage Blue Jeans"
+                value={name}
+                onChange={e => setName(e.target.value)}
+              />
+              
+              <PixelInput
+                label="Image URL"
+                placeholder="https://example.com/image.jpg"
+                type="url"
+                value={imageUrl}
+                onChange={e => setImageUrl(e.target.value)}
+              />
+              
+              <div className="flex flex-col gap-2">
+                <label className="font-pixel text-sm tracking-widest text-foreground/80 uppercase">
+                  Item Type
+                </label>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setType("top")}
+                    className={`flex-1 py-2 font-pixel text-sm border-2 transition-all ${
+                      type === "top" ? "bg-primary text-white border-primary" : "bg-white border-border hover:bg-gray-100"
+                    }`}
+                  >
+                    TOP
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setType("bottom")}
+                    className={`flex-1 py-2 font-pixel text-sm border-2 transition-all ${
+                      type === "bottom" ? "bg-secondary text-white border-secondary" : "bg-white border-border hover:bg-gray-100"
+                    }`}
+                  >
+                    BOTTOM
+                  </button>
+                </div>
               </div>
 
-              {isFetchingRandom ? (
-                <PixelCard variant="accent" glow className="py-32 flex flex-col items-center justify-center">
-                  <Dices className="w-16 h-16 text-accent animate-spin mb-4" />
-                  <p className="font-pixel text-xl tracking-widest animate-pulse">ROLLING RNG...</p>
-                </PixelCard>
-              ) : randomOutfit ? (
-                <OutfitDisplay outfit={randomOutfit} />
-              ) : (
-                <PixelCard variant="destructive">
-                  <p className="text-center font-pixel">Failed to draw an outfit.</p>
-                </PixelCard>
-              )}
-              
-              {!isFetchingRandom && randomOutfit && (
-                <div className="mt-6 flex justify-center">
-                  <PixelButton variant="secondary" onClick={() => fetchRandom()}>
-                    <Dices className="w-5 h-5 mr-2 inline" /> REROLL
-                  </PixelButton>
-                </div>
-              )}
-            </motion.div>
+              <PixelInput
+                label="Dominant Color"
+                placeholder="e.g. blue, black, pastel pink"
+                value={color}
+                onChange={e => setColor(e.target.value)}
+              />
+
+              {errorMsg && <p className="font-pixel text-destructive text-sm">{errorMsg}</p>}
+
+              <PixelButton type="submit" variant="primary" disabled={addMutation.isPending} className="mt-2 w-full">
+                {addMutation.isPending ? "ADDING..." : "ADD TO WARDROBE"}
+              </PixelButton>
+            </form>
+          </PixelCard>
+        </div>
+
+        {/* GALLERY */}
+        <div className="lg:col-span-8 flex flex-col gap-6">
+          
+          {/* Filters */}
+          <div className="flex flex-wrap gap-3 p-2 bg-card border-4 border-border hard-shadow inline-flex">
+            <button 
+              onClick={() => setFilter("all")}
+              className={`px-4 py-2 font-pixel text-sm uppercase flex items-center gap-2 transition-colors ${filter === "all" ? "bg-foreground text-background" : "hover:bg-gray-100"}`}
+            >
+              <GripHorizontal className="w-4 h-4" /> ALL
+            </button>
+            <button 
+              onClick={() => setFilter("top")}
+              className={`px-4 py-2 font-pixel text-sm uppercase flex items-center gap-2 transition-colors ${filter === "top" ? "bg-primary text-white" : "hover:bg-primary/10 text-primary"}`}
+            >
+              <Shirt className="w-4 h-4" /> TOPS
+            </button>
+            <button 
+              onClick={() => setFilter("bottom")}
+              className={`px-4 py-2 font-pixel text-sm uppercase flex items-center gap-2 transition-colors ${filter === "bottom" ? "bg-secondary text-white" : "hover:bg-secondary/10 text-secondary"}`}
+            >
+              <AlignEndHorizontal className="w-4 h-4" /> BOTTOMS
+            </button>
           </div>
-        )}
-      </AnimatePresence>
+
+          {isLoading ? (
+            <div className="flex justify-center items-center py-20">
+              <Loader2 className="w-12 h-12 text-primary animate-spin" />
+            </div>
+          ) : filteredItems.length === 0 ? (
+            <PixelCard className="text-center py-20 bg-white/50 border-dashed">
+              <p className="font-pixel text-xl text-muted-foreground uppercase">NO ITEMS FOUND</p>
+              <p className="font-sans text-muted-foreground mt-2">Add some clothing to your wardrobe!</p>
+            </PixelCard>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              <AnimatePresence>
+                {filteredItems.map((item) => (
+                  <motion.div
+                    key={item.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    className="relative group bg-white border-4 border-border hard-shadow p-3 flex flex-col gap-3"
+                  >
+                    <button
+                      onClick={() => handleDelete(item.id)}
+                      className="absolute -top-3 -right-3 w-8 h-8 bg-destructive text-white border-2 border-border flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:scale-110"
+                      title="Delete Item"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                    
+                    <div className="aspect-square bg-gray-100 border-2 border-border overflow-hidden relative">
+                      <div className={`absolute top-2 left-2 z-10 px-2 py-1 text-[10px] font-pixel text-white border-2 border-border uppercase ${item.type === 'top' ? 'bg-primary' : 'bg-secondary'}`}>
+                        {item.type}
+                      </div>
+                      <img 
+                        src={item.imageUrl} 
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=400&q=80"; // fallback generic clothing placeholder
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <h4 className="font-pixel text-lg truncate" title={item.name}>{item.name}</h4>
+                      <div className="flex items-center gap-2 mt-1">
+                        <ColorSwatch color={item.color} size="sm" />
+                        <span className="font-sans text-sm text-muted-foreground capitalize">{item.color}</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+
+        </div>
+      </div>
     </Layout>
   );
 }

@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, wardrobeItemsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { AddWardrobeItemBody, DeleteWardrobeItemParams, GetWardrobeItemsParams } from "@workspace/api-zod";
+import { AddWardrobeItemBody, DeleteWardrobeItemParams, GetWardrobeItemsQueryParams } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
@@ -18,7 +18,7 @@ function formatItem(item: typeof wardrobeItemsTable.$inferSelect) {
 
 router.get("/wardrobe", async (req, res) => {
   try {
-    const parsed = GetWardrobeItemsParams.safeParse(req.query);
+    const parsed = GetWardrobeItemsQueryParams.safeParse(req.query);
     const typeFilter = parsed.success ? parsed.data.type : undefined;
 
     const items = await db.select().from(wardrobeItemsTable).orderBy(wardrobeItemsTable.createdAt);

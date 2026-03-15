@@ -3,8 +3,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-import Home from "@/pages/Home";
+
+// Import pages
 import Wardrobe from "@/pages/Wardrobe";
+import Matcher from "@/pages/Matcher";
+import Weather from "@/pages/Weather";
+import SavedOutfits from "@/pages/SavedOutfits";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,8 +22,11 @@ const queryClient = new QueryClient({
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={Wardrobe} />
       <Route path="/wardrobe" component={Wardrobe} />
+      <Route path="/matcher" component={Matcher} />
+      <Route path="/weather" component={Weather} />
+      <Route path="/saved" component={SavedOutfits} />
       <Route component={NotFound} />
     </Switch>
   );

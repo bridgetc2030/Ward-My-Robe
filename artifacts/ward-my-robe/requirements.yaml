@@ -1,17 +1,16 @@
 packages:
-  "framer-motion": "For retro arcade style pulsing and pop-in animations"
-  "clsx": "Utility for constructing className strings conditionally"
-  "tailwind-merge": "Utility for merging tailwind classes safely"
+  "framer-motion": "Animations and layout transitions"
+  "clsx": "Utility for conditionally joining classNames"
+  "tailwind-merge": "Utility for safely merging Tailwind classes"
 
 images:
-  - path: "artifacts/ward-my-robe/public/images/retro-stars.png"
-    description: "8-bit pixel art style glowing neon stars and sparkles on a transparent background, cyan and pink colors"
+  - path: "artifacts/ward-my-robe/public/images/pixel-sparkles.png"
+    description: "Retro 8-bit pixel art sparkles and stars in pastel pink and cyan on transparent background"
     aspect_ratio: "1:1"
   - path: "artifacts/ward-my-robe/public/images/pixel-hanger.png"
-    description: "8-bit pixel art style neon glowing clothes hanger, bright purple and pink"
+    description: "Cute retro 8-bit pixel art clothes hanger in neon purple"
     aspect_ratio: "1:1"
 
 notes:
-  - Using generated Orval hooks from @workspace/api-client-react
-  - Wrapping hooks locally to handle query invalidation for the outfit list
-  - Assuming image URLs provided by users are publicly accessible
+  - App relies on generated React Query hooks from @workspace/api-client-react
+  - Weather functionality requires OPENWEATHER_API_KEY environment variable set on the backend

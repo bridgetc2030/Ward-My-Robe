@@ -1,34 +1,37 @@
-import { InputHTMLAttributes, forwardRef } from "react";
+import React from "react";
 import { cn } from "@/lib/utils";
 
-export interface PixelInputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface PixelInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
 }
 
-export const PixelInput = forwardRef<HTMLInputElement, PixelInputProps>(
+export const PixelInput = React.forwardRef<HTMLInputElement, PixelInputProps>(
   ({ className, label, error, ...props }, ref) => {
     return (
       <div className="flex flex-col gap-2 w-full">
         {label && (
-          <label className="text-secondary font-pixel font-bold tracking-wider text-sm uppercase">
+          <label className="font-pixel text-sm tracking-widest text-foreground/80 uppercase">
             {label}
           </label>
         )}
-        <input
-          ref={ref}
-          className={cn(
-            "w-full bg-input text-foreground px-4 py-3 m-1 font-sans text-base outline-none",
-            error ? "pixel-border-destructive" : "pixel-border focus:pixel-border-accent focus:shadow-[0_0_10px_hsl(var(--accent))]",
-            "transition-shadow duration-200 placeholder:text-muted-foreground/50",
-            className
-          )}
-          {...props}
-        />
-        {error && <span className="text-destructive font-pixel text-sm">{error}</span>}
+        <div className="relative">
+          <input
+            ref={ref}
+            className={cn(
+              "w-full bg-input text-foreground font-sans px-4 py-3 border-4 border-border",
+              "focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20",
+              "transition-all placeholder:text-muted-foreground placeholder:font-pixel",
+              "shadow-[inset_0_4px_0_rgba(0,0,0,0.05)]",
+              error && "border-destructive focus:border-destructive focus:ring-destructive/20",
+              className
+            )}
+            {...props}
+          />
+        </div>
+        {error && <span className="font-pixel text-xs text-destructive">{error}</span>}
       </div>
     );
   }
 );
-
 PixelInput.displayName = "PixelInput";
