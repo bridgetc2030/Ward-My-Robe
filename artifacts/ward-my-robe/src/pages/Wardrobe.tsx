@@ -17,7 +17,6 @@ export default function Wardrobe() {
   const [name, setName] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [type, setType] = useState<"top" | "bottom">("top");
-  const [color, setColor] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
   const { data: items, isLoading } = useGetWardrobeItems();
@@ -26,19 +25,18 @@ export default function Wardrobe() {
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !imageUrl || !color) {
-      setErrorMsg("All fields are required!");
+    if (!name || !imageUrl) {
+      setErrorMsg("Please fill in all fields!");
       return;
     }
     
     addMutation.mutate(
-      { data: { name, imageUrl, type, color } },
+      { data: { name, imageUrl, type } },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ["/api/wardrobe"] });
           setName("");
           setImageUrl("");
-          setColor("");
           setErrorMsg("");
         },
         onError: () => {
@@ -121,17 +119,14 @@ export default function Wardrobe() {
                 </div>
               </div>
 
-              <PixelInput
-                label="Dominant Color"
-                placeholder="e.g. blue, black, pastel pink"
-                value={color}
-                onChange={e => setColor(e.target.value)}
-              />
+              <p className="font-pixel text-xs text-muted-foreground uppercase tracking-widest">
+                🎨 Dominant color auto-detected from image
+              </p>
 
               {errorMsg && <p className="font-pixel text-destructive text-sm">{errorMsg}</p>}
 
               <PixelButton type="submit" variant="primary" disabled={addMutation.isPending} className="mt-2 w-full">
-                {addMutation.isPending ? "ADDING..." : "ADD TO WARDROBE"}
+                {addMutation.isPending ? "DETECTING COLOR..." : "ADD TO WARDROBE"}
               </PixelButton>
             </form>
           </PixelCard>

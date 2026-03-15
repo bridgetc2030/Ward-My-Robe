@@ -56,7 +56,7 @@ function rgbToHex(r: number, g: number, b: number): string {
   );
 }
 
-function colorName(hex: string): string {
+export function hexToColorName(hex: string): string {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
   const b = parseInt(hex.slice(5, 7), 16);
@@ -117,8 +117,8 @@ export function analyzeColorHarmony(shirtHex: string, pantsHex: string): ColorAn
   const pantsHsl = rgbToHsl(pr, pg, pb);
 
   const hDiff = hueDiff(shirtHsl.h, pantsHsl.h);
-  const shirtName = colorName(shirtHex);
-  const pantsName = colorName(pantsHex);
+  const shirtName = hexToColorName(shirtHex);
+  const pantsName = hexToColorName(pantsHex);
 
   let harmonyType = "";
   let matchScore = 0;

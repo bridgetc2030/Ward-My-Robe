@@ -282,11 +282,9 @@ components:
         type:
           type: string
           enum: [top, bottom]
-        color:
-          type: string
         name:
           type: string
-      required: [imageUrl, type, color, name]
+      required: [imageUrl, type, name]
 
     MatchRequest:
       type: object

@@ -37,7 +37,6 @@ export const GetWardrobeItemsResponse = zod.array(GetWardrobeItemsResponseItem);
 export const AddWardrobeItemBody = zod.object({
   imageUrl: zod.string(),
   type: zod.enum(["top", "bottom"]),
-  color: zod.string(),
   name: zod.string(),
 });
 
