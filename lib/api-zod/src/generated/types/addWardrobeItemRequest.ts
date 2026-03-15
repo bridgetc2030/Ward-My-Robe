@@ -10,5 +10,6 @@ import type { AddWardrobeItemRequestType } from "./addWardrobeItemRequestType";
 export interface AddWardrobeItemRequest {
   imageUrl: string;
   type: AddWardrobeItemRequestType;
+  color: string;
   name: string;
 }

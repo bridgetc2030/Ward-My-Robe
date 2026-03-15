@@ -2,7 +2,6 @@ import { Router, type IRouter } from "express";
 import { db, wardrobeItemsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { AddWardrobeItemBody, DeleteWardrobeItemParams, GetWardrobeItemsQueryParams } from "@workspace/api-zod";
-import { extractDominantColor, hexToColorName } from "../lib/colorAnalysis.js";
 
 const router: IRouter = Router();
 
@@ -34,20 +33,11 @@ router.get("/wardrobe", async (req, res) => {
 router.post("/wardrobe", async (req, res) => {
   const parsed = AddWardrobeItemBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Invalid item data. Please provide imageUrl, type (top/bottom), and name." });
+    res.status(400).json({ error: "Invalid item data. Please provide imageUrl, type (top/bottom), color, and name." });
     return;
   }
 
-  const { imageUrl, type, name } = parsed.data;
-
-  let color: string;
-  try {
-    const hex = await extractDominantColor(imageUrl);
-    color = hexToColorName(hex).toLowerCase();
-  } catch {
-    res.status(400).json({ error: "Could not load the image. Please check the URL is a valid, publicly accessible image." });
-    return;
-  }
+  const { imageUrl, type, color, name } = parsed.data;
 
   try {
     const [item] = await db
